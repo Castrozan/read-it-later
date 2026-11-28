@@ -1,0 +1,10 @@
+projeto: read-it-later
+casos:
+  - __tests__/evals/ril.yaml
+descoberta:
+  instrucoes:
+    - skill/SKILL.md
+sujeito:
+  cliente: codex
+  ambiente:
+    OBSIDIAN_HOME: "{sessao}/vault"
