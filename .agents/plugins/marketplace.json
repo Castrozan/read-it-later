@@ -1,0 +1,7 @@
+{
+  "name": "read-it-later",
+  "interface": { "displayName": "Read It Later" },
+  "plugins": [
+    { "name": "ril", "source": { "source": "local", "path": "./" } }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "read-it-later",
+  "metadata": {
+    "description": "ReadItLater inbox triage and pull request review."
+  },
+  "owner": { "name": "Castrozan" },
+  "plugins": [
+    {
+      "name": "ril",
+      "source": "./",
+      "description": "Triage Obsidian ReadItLater captures in pull requests."
+    }
+  ]
+}

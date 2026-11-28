@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ril",
+  "version": "0.1.0",
+  "description": "Triage Obsidian ReadItLater captures in pull requests.",
+  "author": { "name": "Castrozan", "url": "https://github.com/Castrozan" },
+  "repository": "https://github.com/Castrozan/read-it-later",
+  "keywords": ["obsidian", "read-it-later", "agent-skills"],
+  "extensions": {
+    "com.openai": {
+      "interface": { "displayName": "Read It Later" }
+    }
+  }
+}

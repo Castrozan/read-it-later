@@ -18,7 +18,7 @@
         default = import ./cli-home-manager.nix;
         watcher = import ./watcher/home-manager.nix;
       };
-      skill = ./skill;
+      skill = ./skills/ril;
       packages = eachSystem (system: {
         default = self.lib.makeRil { pkgs = nixpkgs.legacyPackages.${system}; };
       });
