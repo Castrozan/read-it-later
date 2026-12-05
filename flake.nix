@@ -30,8 +30,18 @@
             packages.hypothesis
             packages.pytest
           ]);
+          rilWithForgePath = self.lib.makeRil {
+            inherit pkgs;
+            forgePythonPath = ./__tests__;
+          };
         in
         {
+          forge-path-in-closure = pkgs.runCommand "read-it-later-forge-path-in-closure" { } ''
+            forgePythonPath=$(grep -o "^export PYTHONPATH=[^\$]*" ${rilWithForgePath}/bin/ril | cut -d= -f2 | tr -d "'")
+            test -n "$forgePythonPath"
+            test -f "$forgePythonPath/conftest.py"
+            touch "$out"
+          '';
           tests =
             pkgs.runCommand "read-it-later-tests"
               {

@@ -15,7 +15,7 @@ let
   ];
   shellArgument = pkgs.lib.escapeShellArg;
   forgeEnvironment = pkgs.lib.optionalString (forgePythonPath != null) ''
-    export PYTHONPATH=${shellArgument (toString forgePythonPath)}''${PYTHONPATH:+:$PYTHONPATH}
+    export PYTHONPATH=${shellArgument "${forgePythonPath}"}''${PYTHONPATH:+:$PYTHONPATH}
   '';
 in
 pkgs.writeShellScriptBin "ril" ''
