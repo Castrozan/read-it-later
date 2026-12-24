@@ -91,6 +91,18 @@ asks for the work to run as a graph, the cheapest capable model on each node, so
 
 Label a topic `ril-<topic letter>-<topic>` and an entry `ril-<topic letter><entry number>-<entry>`.
 
+### Session models and efforts
+
+Choose models from `agent-api run model.map` at each launch, never from memory or an earlier brief. Topic sessions run
+the most capable model at medium effort. Entry sessions run that same model at high effort, because they are the main
+thinkers.
+
+Everything else either one launches, whether session, subagent or graph node, runs a cheaper model at low to medium
+effort: a mid-tier model for manual work and testing, down to the smallest one that can do the job.
+
+Pass both model and effort explicitly at launch: an omitted effort silently takes the saved default, which can sit below
+the session's level.
+
 ### Walking captures with Lucas
 
 In a topic session, take the captures one at a time across every group of the topic: 1) read the capture's origin and
