@@ -106,9 +106,12 @@ the session's level.
 ### Walking captures with Lucas
 
 In a topic session, take the captures one at a time across every group of the topic: 1) read the capture's origin and
-its evidence against what Lucas runs today, since a card may be weeks stale; 2) open its links in his browser; 3) send
-one turn shaped like the approved template and wait; 4) carry out his verdict, then send the next turn. Never show him a
-group's table or two entries in one turn; captures that duplicate or complete each other form one entry.
+its evidence against what Lucas runs today, since a card may be weeks stale; 2) send one turn shaped like the approved
+template and wait; 3) carry out his verdict, then send the next turn. Never show him a group's table or two entries in
+one turn; captures that duplicate or complete each other form one entry.
+
+Open nothing in his Chrome during a walkthrough unless he asks; the links in the turn are enough. When an origin can
+only be read there, say so in the turn and let him decide.
 
 When a verdict needs long research or a trial, launch an entry session and move on to the next capture without waiting
 for it.
