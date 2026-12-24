@@ -86,8 +86,10 @@ topics, merging duplicates, and launches one topic session per topic he picks, e
 decides no capture. A topic session owns one topic and walks its captures with him.
 
 An entry session owns one capture whose verdict needs long research or a trial, through to its verdict and applying. Its
-topic session launches it as a tab in the topic's workspace, and the orchestrate skill governs both launches. Label a
-topic `ril-<topic letter>-<topic>` and an entry `ril-<topic letter><entry number>-<entry>`.
+topic session launches it as a tab in the topic's workspace, and the orchestrate skill governs both launches. Its brief
+asks for the work to run as a graph, the cheapest capable model on each node, so it does not waste tokens.
+
+Label a topic `ril-<topic letter>-<topic>` and an entry `ril-<topic letter><entry number>-<entry>`.
 
 ### Walking captures with Lucas
 
