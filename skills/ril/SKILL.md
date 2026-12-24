@@ -109,10 +109,10 @@ format, verbatim. Match its fields, their order, its sentence sizes and its fixe
 Open with what happened to the previous capture and any session still running, and leave that line out on the first
 turn. Number entries across the whole walkthrough, link the thing and its source, and say what it is in one sentence.
 
-Give exactly three bullets of one sentence, at most 20 words each: `Gain`, with a claimed number and what it was
-measured on; `Cost`, on his systems; then `Conflict` with something he runs or another capture, or `Overlap` when he
-already has part of it. Close with `I say <verdict>:` and one reason, then one bold question naming every verdict open
-to him. Add nothing after the question, and keep the turn within 110 words.
+Give exactly three bullets of one sentence, at most 20 words each. `Gain` gives any claimed number and what it was
+measured on; `Cost` is what it costs on his systems; the third is `Conflict` with something he runs or another
+capture, or `Overlap` when he already has part of it. Close with `I say <verdict>:` and one reason, then one bold
+question naming every verdict open to him. Add nothing after the question, and keep the turn within 110 words.
 
 ### Settling walkthrough verdicts
 
