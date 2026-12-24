@@ -94,7 +94,7 @@ topic `ril-<topic letter>-<topic>` and an entry `ril-<topic letter><entry number
 In a topic session, take the captures one at a time across every group of the topic: 1) read the capture's origin and
 its evidence against what Lucas runs today, since a card may be weeks stale; 2) open its links in his browser; 3) send
 one turn shaped like the approved template and wait; 4) carry out his verdict, then send the next turn. Never show him a
-group's table or two captures in one turn.
+group's table or two entries in one turn; captures that duplicate or complete each other form one entry.
 
 When a verdict needs long research or a trial, launch an entry session and move on to the next capture without waiting
 for it.
