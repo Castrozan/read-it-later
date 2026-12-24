@@ -93,7 +93,7 @@ topic `ril-<topic letter>-<topic>` and an entry `ril-<topic letter><entry number
 
 In a topic session, take the captures one at a time across every group of the topic: 1) read the capture's origin and
 its evidence against what Lucas runs today, since a card may be weeks stale; 2) open its links in his browser; 3) send
-one turn shaped like the template below and wait; 4) carry out his verdict, then send the next turn. Never show him a
+one turn shaped like the approved template and wait; 4) carry out his verdict, then send the next turn. Never show him a
 group's table or two captures in one turn.
 
 When a verdict needs long research or a trial, launch an entry session and move on to the next capture without waiting
@@ -101,19 +101,8 @@ for it.
 
 ### Walkthrough turn template
 
-Lucas approved this turn as the format. Match its fields, their order, its sentence sizes and its fixed wording:
-
-```markdown
-mcpfs is dropped and recorded. Zhuge Liang's Code Mode research, still running, is now a tab here: `ril-a1-code-mode`.
-
-**Entry 3: [pxpipe](https://github.com/teamchong/pxpipe)** ([tweet](https://x.com/bebuu_ai/status/2120782516038865270), both open in your browser). A local proxy that turns Claude Code's long context into images, which cost fewer tokens.
-
-- **Gain:** the tweet claims $42.21 down to $6.06, measured on the older Fable 5.
-- **Cost:** every session depends on an always-running proxy, and its README admits exact names can be misread.
-- **Conflict:** Code Mode doesn't work through a proxy.
-
-I say drop it: misread names are poison for coding. **Drop it, file it as a reference, or trial it in one isolated session?**
-```
+Read [the walkthrough turn](examples/walkthrough-turn.md) before the first capture: it is the turn Lucas approved as the
+format, verbatim. Match its fields, their order, its sentence sizes and its fixed wording, changing only the facts.
 
 ### Walkthrough turn fields
 
