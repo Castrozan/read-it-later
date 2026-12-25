@@ -6,6 +6,8 @@
 }:
 let
   inherit (config.home) homeDirectory username;
+  captureDirectory = "${homeDirectory}/vault/ReadItLater Inbox";
+  commandPath = "/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin:/usr/bin:/bin";
   rilAgent = pkgs.writeShellScriptBin "ril-agent" ''
     export RIL_AGENT_REMOTE_PROMPT=${./remote-prompt.md}
     exec ${pkgs.python312}/bin/python3 ${./.}/ril_agent.py "$@"
@@ -41,17 +43,33 @@ in
       inherit (config.programs.ril.agent) skillDirectories;
     };
 
-    launchd.agents.ril-agent-wake = {
+    launchd.agents.ril-agent-wake = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       enable = true;
       config = {
         ProgramArguments = [
           "${rilAgent}/bin/ril-agent"
           "wake"
         ];
-        EnvironmentVariables.PATH = "/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin:/usr/bin:/bin";
-        WatchPaths = [ "${homeDirectory}/vault/ReadItLater Inbox" ];
+        EnvironmentVariables.PATH = commandPath;
+        WatchPaths = [ captureDirectory ];
         ThrottleInterval = 60;
         StandardErrorPath = "${homeDirectory}/Library/Logs/ril-agent-wake.log";
+      };
+    };
+
+    systemd.user = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+      paths.ril-agent-wake = {
+        Unit.Description = "Watch for new read-it-later captures";
+        Path.PathChanged = captureDirectory;
+        Install.WantedBy = [ "default.target" ];
+      };
+      services.ril-agent-wake = {
+        Unit.Description = "Wake the read-it-later agent";
+        Service = {
+          Type = "oneshot";
+          ExecStart = "${rilAgent}/bin/ril-agent wake";
+          Environment = "PATH=${commandPath}";
+        };
       };
     };
   };
