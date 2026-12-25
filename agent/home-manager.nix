@@ -30,7 +30,7 @@ in
     clawde.agents.ril = {
       harness = "claude";
       model = "opus";
-      modelByHarness.codex = "gpt-6.2-sol";
+      modelByHarness.codex = "gpt-5.6-terra";
       reasoningEffort = "medium";
       permissionMode = "bypassPermissions";
       onDemand = true;
