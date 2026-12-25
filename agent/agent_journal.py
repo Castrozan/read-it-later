@@ -78,10 +78,14 @@ def lease_started_at() -> str:
 
 
 def prompt_is_due(events: list[dict]) -> bool:
-    if read_settings()["paused"] or count_today(events, "prompted") >= PROMPTS_PER_DAY:
+    lease_start = lease_started_at()
+    if not lease_start or read_settings()["paused"]:
         return False
-    question = open_question(events)
-    return question is None or question["at"] < lease_started_at()
+    if count_today(events, "prompted") >= PROMPTS_PER_DAY:
+        return False
+    return not any(
+        event["event"] == "prompted" and event["at"] >= lease_start for event in events
+    )
 
 
 def last_seen_capture(events: list[dict]) -> str:

@@ -17,7 +17,7 @@ from agent_journal import (
     read_events,
     read_settings,
 )
-from agent_runner import newest_capture, notify_desktop, start_runner
+from agent_runner import newest_capture, notify, start_runner
 
 VERDICT_CHOICES = ("drop", "file", "session", "skip")
 
@@ -55,7 +55,7 @@ def command_asked(arguments: argparse.Namespace) -> int:
     )
     append_event("asked", capture=arguments.capture, runner=read_settings()["runner"])
     if first_question_since_start:
-        notify_desktop(f"Waiting for your verdict: {arguments.capture}")
+        notify(f"Waiting for your verdict: {arguments.capture}")
     return 0
 
 

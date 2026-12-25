@@ -10,13 +10,21 @@ let
   commandPath = "/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin:/usr/bin:/bin";
   rilAgent = pkgs.writeShellScriptBin "ril-agent" ''
     export RIL_AGENT_REMOTE_PROMPT=${./remote-prompt.md}
+    export RIL_AGENT_NOTIFICATION_COMMAND=${lib.escapeShellArg config.programs.ril.agent.notificationCommand}
     exec ${pkgs.python312}/bin/python3 ${./.}/ril_agent.py "$@"
   '';
 in
 {
-  options.programs.ril.agent.skillDirectories = lib.mkOption {
-    type = lib.types.listOf lib.types.str;
-    description = "Skill and project directories available to the read-it-later agent.";
+  options.programs.ril.agent = {
+    skillDirectories = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      description = "Skill and project directories available to the read-it-later agent.";
+    };
+    notificationCommand = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = "Command given the agent name and a message when a question waits. Empty uses the macOS desktop.";
+    };
   };
 
   config = {
@@ -34,7 +42,7 @@ in
       reasoningEffort = "medium";
       permissionMode = "bypassPermissions";
       onDemand = true;
-      idleTimeoutMinutes = 120;
+      idleTimeoutMinutes = 15;
       dailySessionRotation = true;
       heartbeatInterval = "* * * * *";
       heartbeatGateCommand = "${rilAgent}/bin/ril-agent due";

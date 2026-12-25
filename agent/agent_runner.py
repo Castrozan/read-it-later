@@ -28,7 +28,11 @@ def start_runner(runner: str) -> None:
     subprocess.run(["a2a", "send", "--sender", AGENT_NAME, runner, prompt], check=True)
 
 
-def notify_desktop(message: str) -> None:
+def notify(message: str) -> None:
+    notification_command = os.environ.get("RIL_AGENT_NOTIFICATION_COMMAND")
+    if notification_command:
+        subprocess.run([notification_command, AGENT_NAME, message], check=False)
+        return
     if sys.platform != "darwin":
         return
     script = (
