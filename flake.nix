@@ -17,6 +17,7 @@
       homeManagerModules = {
         default = import ./cli-home-manager.nix;
         watcher = import ./watcher/home-manager.nix;
+        agent = import ./agent/home-manager.nix;
       };
       skill = ./skills/ril;
       packages = eachSystem (system: {

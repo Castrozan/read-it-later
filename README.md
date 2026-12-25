@@ -42,6 +42,20 @@ The group commands use an authenticated GitHub or GitLab CLI and a Git checkout 
 
 The optional `homeManagerModules.watcher` integrates with Clawde. It uses `ril probe` to detect pending captures and unanswered PR comments.
 
+## Settle captures in conversation
+
+`homeManagerModules.agent` declares an on-demand Clawde agent for macOS that asks about one capture at a time. A new capture starts it, at most twice a day; an open question keeps it silent; two idle hours stop it.
+
+```sh
+ril-agent start
+ril-agent status
+ril-agent use Gardas
+ril-agent use clawde
+ril-agent pause
+```
+
+`ril-agent use` picks what runs the agent: Clawde, whose own `clawde harness ril codex` moves it between local harnesses, or any A2A peer. Its queue, open question, verdicts and lessons live in `~/.local/state/ril-agent`, so every harness continues from the same place.
+
 ## Develop
 
 Use `nix flake check` for the standalone CLI checks and tests. The [eval suite](__tests__/evals/) covers the agent skill separately.

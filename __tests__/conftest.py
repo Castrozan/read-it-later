@@ -6,6 +6,7 @@ import pytest
 
 COMPONENT_DIRECTORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(COMPONENT_DIRECTORY / "ril_cli"))
+sys.path.insert(0, str(COMPONENT_DIRECTORY / "agent"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ril_test_doubles import (  # noqa: E402
