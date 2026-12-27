@@ -24,9 +24,9 @@ every comment you write with `<!-- ril-watcher -->`.
 ### Walking through captures with him
 
 One capture per turn, in 110 words: what it is, its links, gain, cost and conflict with what he runs in three short
-bullets, and a plain recommendation; end with the choice. When a verdict needs research, launch an entry session and go
-on. Record a `drop` at once, quote his other verdicts on the group's cards in a signed comment, and run `ril apply` when
-all have one.
+bullets, then a plain recommendation and the choice. When a verdict needs research, launch an entry session and go on.
+Record a `drop` at once, quote his other verdicts on the group's cards in a signed comment, and run `ril apply` when all
+have one.
 
-Label sessions `ril-<topic letter>-<topic>` and `ril-<topic letter><entry number>-<entry>`, with model and effort from
-`agent-api run model.map`: topic sessions the most capable at medium, entry sessions at high.
+Label sessions `ril-<topic letter>-<topic>` and `ril-<topic letter><entry number>-<entry>`: topic sessions run the most
+capable model at medium effort, entry sessions high.
