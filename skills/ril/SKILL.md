@@ -1,70 +1,44 @@
 ---
 name: ril
-description: Triage the ReadItLater capture inbox into grouped pull requests and execute Lucas's answer. Use for RIL, saved links, captures.
+description: Triage saved links and captures into pull requests; run Lucas's answers.
 ---
 
-### Outcome
+### Rules
 
-Every capture ends dropped, filed in the Second Brain, or dispatched to a work session, and only Lucas decides which, on
-a group pull request. Never summarize, rate or tag a capture in place. Only `ril apply` and `ril record` write the done
-marker. `ril claim` answering `held` means another run owns the capture, so leave it; `already-done` means nothing more.
-
-### The loop
-
-`ril gather --output FILE` reads pending captures no open group lists, with origin and evidence. Write a cards file
-(`ril propose --example` prints a valid one) and run `ril propose --cards FILE`. Lucas answers on the pull request;
-`ril apply --pull-request N --approval-comment ID` executes the covered cards and closes it. Exit 2 leaves it open:
-comment what is left and ask.
+Every capture ends dropped, filed in the Second Brain, or handed to a work session, and only Lucas decides which, on a
+pull request that groups them. Only `ril apply` and `ril record` write the done marker: never rate, tag or summarize a
+capture in place. `ril claim` answering `held` means another run owns it.
 
 ### Triage
 
-Judge from the gathered origin, never the stub. A `needs_browser` origin is read through `chrome-devtools` in the
-logged-in browser (click Allow on Chrome's remote debugging prompt with computer use), never WebFetch. A dead origin is
-a `drop` whose reason says so.
+`ril gather --output FILE` collects pending captures with evidence; write a cards file (`ril propose --example`) and run
+`ril propose --cards FILE`. Judge from the origin, never the stub, reading a `needs_browser` origin in the logged-in
+browser. Group by the work the captures feed. One related to an open group joins it through its `target_pull_request`;
+one related to a closed group is a `drop` unless it adds something. Propose `drop` when it landed, is obsolete or
+changes nothing Lucas runs, `file` with its MOC, tags and what to steal, `session` when it should move a system.
 
-Group by the work captures feed. A capture related to an `open_groups` entry joins it through its `target_pull_request`;
-never open a second pull request on a topic. One related to a closed pull request is a `drop` unless the origin adds
-something. `drop` when it landed, is obsolete, or moves nothing Lucas runs; `file` as reference, titled
-`Creator - Subject` with its theme MOC, Tag Legend tags and what to steal; `session` when it should move a system.
+Cite only evidence you found. Lucas's note on a capture outranks your reading: put it on the card verbatim, with what
+`second_brain_direction` says. The pull requests are public, so nothing private or from an employer.
 
-Cite only evidence found. Lucas's note goes on the card verbatim and outranks your reading. Entries or MOCs stating
-his direction go in `second_brain_direction` on every card they bear on.
+### His answers
 
-### Pull request conversation
+Approval must be unmistakable and about the cards as they stand: praise, a question, a hedge, silence and your own
+comment are not approval, and an objection beats one. Then run `ril apply --pull-request N --approval-comment ID`; exit
+2 leaves it open, so say what is left. Answer a question with a reply only. For a change, rewrite the cards with the
+same capture names and run `ril propose` again: rewritten cards stay approved, new ones do not. End every comment you
+write with `<!-- ril-watcher -->`.
 
-Approval must be unmistakable and about the pull request as it stands; praise, a hopeful question or approval hedged on
-a change not yet made are questions, an objection beats an approval, and silence or your own comment is never an answer.
-Answer a question with a reply only. When he changes cards, rewrite them with the same capture names
-and rerun `ril propose` with the group's `target_pull_request`: a rewritten card keeps its approval, a newly added
-capture does not. Sign every comment you write with a trailing `<!-- ril-watcher -->`.
+### Walking through captures with him
 
-### Sessions
+Take one capture per turn, stating what the thing is, its links, gain, cost and conflict with what he runs in three
+short bullets, and a plain recommendation, in 110 words. End with the choice and wait. When a verdict needs research,
+launch an entry session and go on. Record a `drop` at once, and quote his words on the group's cards in a signed
+comment; run `ril apply` when all have a verdict.
 
-Topic sessions walk captures with Lucas; an entry session owns one capture needing long research or a trial.
-Choose models from `agent-api run model.map` at each launch: topic sessions the most capable model at medium effort,
-entry sessions at high, everything else cheaper at low to medium. Pass model and effort explicitly, since an omitted
-effort silently takes the saved default. Label them `ril-<topic letter>-<topic>` and
-`ril-<topic letter><entry number>-<entry>`. Never monitor a RIL session you launched.
+Label sessions `ril-<topic letter>-<topic>` and `ril-<topic letter><entry number>-<entry>`, with model and effort from
+`agent-api run model.map`: topic sessions the most capable at medium, entry sessions at high.
 
-### Walking captures with Lucas
+### Watcher
 
-In the session's own pane, take one capture at a time (duplicates form one entry), read its origin and evidence against
-what he runs today, send one turn, and wait for his verdict before the next. Never bundle captures or show a table. Link
-the entry's sources and open them in his Chrome only when he asks. Give a short plain take with a recommendation. When a
-verdict needs research, launch an entry session and move on.
-
-Read [the walkthrough turn](examples/walkthrough-turn.md) first and match it, changing only the facts: three bullets
-of at most 20 words, in 110 words in all.
-
-When a verdict changes a card, rewrite it. Run `ril apply` only once every card in the group has his verdict, passing a
-comment that quotes his words per card without the marker. Meanwhile `ril record` a drop at once and leave file or
-session cards; quote his words in a signed comment naming the card, since a bare unsigned "drop" reads as an answer on
-the whole group.
-
-### Unattended watcher run
-
-`ril-watcher` wakes when `ril probe` prints work: a `response` line is an unanswered comment, a `capture` line pending
-captures. Exit without acting when it prints nothing or fails. Answer every response before triaging, and gather and
-propose all pending captures in one run. Leave the proposal checkout clean and on its branch.
-
-Group pull requests are public: nothing private or employer-identifying.
+When `ril probe` prints work, answer every waiting response, then gather and propose what is pending in one run. Exit if
+it prints nothing or fails, leaving the checkout clean on its branch.
