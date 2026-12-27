@@ -23,5 +23,7 @@ pkgs.writeShellScriptBin "ril" ''
   ${forgeEnvironment}
   export RIL_MACHINE_NAME=${shellArgument machineName}
   export RIL_REPOSITORY_NAME=${shellArgument repositoryName}
-  exec ${pkgs.python312}/bin/python ${./ril_cli}/ril.py "$@"
+  exec ${pkgs.python312}/bin/python ${
+    (pkgs.liveCheckoutPath or (path: "${path}")) ./ril_cli
+  }/ril.py "$@"
 ''

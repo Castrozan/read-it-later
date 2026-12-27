@@ -9,9 +9,11 @@ let
   captureDirectory = "${homeDirectory}/vault/ReadItLater Inbox";
   commandPath = "/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin:/usr/bin:/bin";
   rilAgent = pkgs.writeShellScriptBin "ril-agent" ''
-    export RIL_AGENT_REMOTE_PROMPT=${./remote-prompt.md}
+    export RIL_AGENT_REMOTE_PROMPT=${(pkgs.liveCheckoutPath or (path: "${path}")) ./remote-prompt.md}
     export RIL_AGENT_NOTIFICATION_COMMAND=${lib.escapeShellArg config.programs.ril.agent.notificationCommand}
-    exec ${pkgs.python312}/bin/python3 ${./.}/ril_agent.py "$@"
+    exec ${pkgs.python312}/bin/python3 ${
+      (pkgs.liveCheckoutPath or (path: "${path}")) ./.
+    }/ril_agent.py "$@"
   '';
 in
 {
