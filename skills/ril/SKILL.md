@@ -27,20 +27,20 @@ never open a second pull request on a topic. One related to a closed pull reques
 something. `drop` when it landed, is obsolete, or moves nothing Lucas runs; `file` as reference, titled
 `Creator - Subject` with its theme MOC, Tag Legend tags and what to steal; `session` when it should move a system.
 
-Cite only evidence found, never invented coverage. Lucas's note goes on the card verbatim and outranks your reading.
-Entries or MOCs stating his direction go in `second_brain_direction` on every card they bear on.
+Cite only evidence found. Lucas's note goes on the card verbatim and outranks your reading. Entries or MOCs stating
+his direction go in `second_brain_direction` on every card they bear on.
 
 ### Pull request conversation
 
 Approval must be unmistakable and about the pull request as it stands; praise, a hopeful question or approval hedged on
 a change not yet made are questions, an objection beats an approval, and silence or your own comment is never an answer.
-Answer a question with a reply and change nothing else. When he changes cards, rewrite them with the same capture names
+Answer a question with a reply only. When he changes cards, rewrite them with the same capture names
 and rerun `ril propose` with the group's `target_pull_request`: a rewritten card keeps its approval, a newly added
 capture does not. Sign every comment you write with a trailing `<!-- ril-watcher -->`.
 
 ### Sessions
 
-Topic sessions walk captures with Lucas; an entry session owns one capture whose verdict needs long research or a trial.
+Topic sessions walk captures with Lucas; an entry session owns one capture needing long research or a trial.
 Choose models from `agent-api run model.map` at each launch: topic sessions the most capable model at medium effort,
 entry sessions at high, everything else cheaper at low to medium. Pass model and effort explicitly, since an omitted
 effort silently takes the saved default. Label them `ril-<topic letter>-<topic>` and
@@ -53,9 +53,8 @@ what he runs today, send one turn, and wait for his verdict before the next. Nev
 the entry's sources and open them in his Chrome only when he asks. Give a short plain take with a recommendation. When a
 verdict needs research, launch an entry session and move on.
 
-Read [the walkthrough turn](examples/walkthrough-turn.md) first and match it, changing only the facts: it opens with what
-happened to the previous capture, gives three one-sentence bullets of at most 20 words (`Gain`, `Cost`, `Conflict` or
-`Overlap`), closes with `I say <verdict>:` and one reason, then one bold question, in 110 words.
+Read [the walkthrough turn](examples/walkthrough-turn.md) first and match it, changing only the facts: three bullets
+of at most 20 words, in 110 words in all.
 
 When a verdict changes a card, rewrite it. Run `ril apply` only once every card in the group has his verdict, passing a
 comment that quotes his words per card without the marker. Meanwhile `ril record` a drop at once and leave file or
@@ -68,4 +67,4 @@ the whole group.
 captures. Exit without acting when it prints nothing or fails. Answer every response before triaging, and gather and
 propose all pending captures in one run. Leave the proposal checkout clean and on its branch.
 
-Group pull requests are public: nothing private or employer-identifying in cards or comments.
+Group pull requests are public: nothing private or employer-identifying.
