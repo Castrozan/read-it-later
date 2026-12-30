@@ -6,7 +6,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from application.session_launch import HerdrSessionLauncher, SessionLaunchFailed
+from application.session_launch import RexSessionLauncher, SessionLaunchFailed
 from second_brain.contract import entry_tag_problems, read_contract
 from second_brain.entries import entry_file_name, moc_with_link
 from second_brain.index import frontmatter_fields, second_brain_index
@@ -71,99 +71,87 @@ def test_frontmatter_lists_and_quoted_scalars_parse():
     assert fields == {"title": "A: b", "tags": ["topic/x", "medium/ui"]}
 
 
-class ScriptedHerdr:
+class ScriptedRex:
     def __init__(
-        self, agents: list[dict], polls_before_working: int | None = 1
+        self, labels: list[str], polls_before_working: int | None = 1
     ) -> None:
-        self.agents = agents
+        self.labels = labels
         self.polls_before_working = polls_before_working
+        self.polls = 0
         self.calls: list[tuple[list[str], str | None]] = []
 
-    def agent_listing(self) -> str:
-        started = any(arguments[1:3] == ["pane", "run"] for arguments, _ in self.calls)
-        polls = sum(arguments[1:3] == ["agent", "list"] for arguments, _ in self.calls)
+    def program_status(self) -> str:
+        self.polls += 1
         working = (
-            started
-            and self.polls_before_working is not None
-            and polls > self.polls_before_working + 1
+            self.polls_before_working is not None
+            and self.polls > self.polls_before_working
         )
-        detected = [{"pane_id": "w9:p1", "agent_status": "working"}] if working else []
-        return json.dumps({"result": {"agents": self.agents + detected}})
+        return json.dumps({"records": [{"state": "working" if working else "idle"}]})
 
     def __call__(self, arguments: list[str], standard_input: str | None = None) -> str:
         self.calls.append((arguments, standard_input))
         command = " ".join(arguments)
-        if "agent list" in command:
-            return self.agent_listing()
-        if "workspace create" in command:
-            return json.dumps(
-                {
-                    "result": {
-                        "workspace": {"workspace_id": "w9"},
-                        "root_pane": {"pane_id": "w9:p1"},
-                    }
-                }
-            )
+        if "ls --json" in command:
+            return json.dumps({"sessions": [{"label": label} for label in self.labels]})
+        if "program_status" in command:
+            return self.program_status()
+        if " new " in command:
+            return json.dumps({"initial_windows": [{"block_ids": ["block:1"]}]})
         return "/home/example" if "printf" in command else ""
 
 
 def test_a_local_launch_writes_the_brief_starts_claude_and_waits_for_work(monkeypatch):
     monkeypatch.setenv("RIL_REPOSITORY_NAME", ".dotfiles")
-    herdr = ScriptedHerdr(agents=[])
-    launcher = HerdrSessionLauncher(
-        command_runner=herdr, local_machine_name="chise", sleep=lambda _: None
+    rex = ScriptedRex(labels=["dotfiles"])
+    launcher = RexSessionLauncher(
+        command_runner=rex, local_machine_name="chise", sleep=lambda _: None
     )
 
     assert launcher.launch("chise", "ril-topic", "# brief") == "launched"
 
-    commands = [arguments for arguments, _ in herdr.calls]
-    assert [
-        "herdr",
-        "workspace",
-        "create",
-        "--label",
-        "ril-topic",
-        "--cwd",
-        "/home/example/.dotfiles",
-        "--no-focus",
-    ] in commands
+    commands = [arguments for arguments, _ in rex.calls]
+    brief_path = "/home/example/clawde/ril/briefs/ril-topic.md"
     assert [
         "sh",
         "-c",
         'mkdir -p "$(dirname "$1")" && cat > "$1"',
         "sh",
-        "/home/example/clawde/ril/briefs/ril-topic.md",
+        brief_path,
     ] in commands
     assert [
-        "herdr",
-        "pane",
-        "run",
-        "w9:p1",
-        "claude 'Read /home/example/clawde/ril/briefs/ril-topic.md and carry it out.'",
+        "rex",
+        "--autostart=false",
+        "new",
+        "ril-topic",
+        "--cwd",
+        "/home/example/.dotfiles",
+        "--interactive",
+        "--json",
+        "--",
+        "claude",
+        f"Read {brief_path} and carry it out.",
     ] in commands
-    assert commands[-2] == ["herdr", "agent", "list"]
-    assert commands[-1] == ["herdr", "agent", "rename", "w9:p1", "ril-topic"]
-    assert "# brief" in [standard_input for _, standard_input in herdr.calls]
+    assert commands[-1][-3:] == ["-b", "block:1", "program_status"]
+    assert rex.polls == 2
+    assert "# brief" in [standard_input for _, standard_input in rex.calls]
 
 
 def test_a_remote_launch_goes_over_ssh_and_a_running_session_is_not_launched_twice():
-    herdr = ScriptedHerdr(agents=[{"name": "ril-topic"}])
-    launcher = HerdrSessionLauncher(command_runner=herdr, local_machine_name="chise")
+    rex = ScriptedRex(labels=["ril-topic"])
+    launcher = RexSessionLauncher(command_runner=rex, local_machine_name="chise")
 
     assert launcher.launch("kira", "ril-topic", "# brief") == "already-running"
-    [(arguments, _)] = herdr.calls
+
+    [(arguments, _)] = rex.calls
     assert arguments[:2] == ["ssh", "kira"]
-    assert shlex.split(arguments[2]) == ["herdr", "agent", "list"]
+    assert shlex.split(arguments[2]) == ["rex", "--autostart=false", "ls", "--json"]
 
 
-def test_a_session_that_never_starts_working_fails_the_launch_without_a_name():
-    herdr = ScriptedHerdr(agents=[], polls_before_working=None)
-    launcher = HerdrSessionLauncher(
-        command_runner=herdr, local_machine_name="chise", sleep=lambda _: None
+def test_a_session_that_never_starts_working_fails_the_launch():
+    rex = ScriptedRex(labels=[], polls_before_working=None)
+    launcher = RexSessionLauncher(
+        command_runner=rex, local_machine_name="chise", sleep=lambda _: None
     )
 
     with pytest.raises(SessionLaunchFailed):
         launcher.launch("chise", "ril-topic", "# brief")
-    assert not any(
-        arguments[1:3] == ["agent", "rename"] for arguments, _ in herdr.calls
-    )

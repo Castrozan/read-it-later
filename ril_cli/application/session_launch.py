@@ -97,7 +97,7 @@ class RexSessionLauncher:
         status = json.loads(
             self.on_host(
                 host,
-                [*REX_COMMAND, "block", "call", block_id, "program_status"],
+                [*REX_COMMAND, "block", "call", "-b", block_id, "program_status"],
             )
         )
         return any(
