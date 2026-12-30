@@ -7,7 +7,7 @@ from datetime import datetime
 
 from application.apply import ApplyRefused, ApplyRequest, apply_pull_request
 from application.card_actions import CardActionContext
-from application.session_launch import HerdrSessionLauncher
+from application.session_launch import RexSessionLauncher
 from capture_queue.claims import default_claim_owner
 from forge_adapter import ForgeAdapter, ForgeUnavailable
 from gather import GatherSources, gather_document
@@ -89,7 +89,7 @@ def command_apply(arguments: argparse.Namespace) -> int:
         actions=CardActionContext(
             inbox_directory=arguments.inbox,
             vault_directory=arguments.vault,
-            launcher=HerdrSessionLauncher(),
+            launcher=RexSessionLauncher(),
             claim_owner=default_claim_owner(),
             now=datetime.now(),
         ),

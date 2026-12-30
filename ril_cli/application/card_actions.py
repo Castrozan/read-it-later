@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from application.session_brief import render_session_brief, session_name
-from application.session_launch import HerdrSessionLauncher, SessionLaunchFailed
+from application.session_launch import RexSessionLauncher, SessionLaunchFailed
 from capture_queue.captures import (
     DEFAULT_CLAIM_EXPIRY_MINUTES,
     capture_ordering_timestamp,
@@ -21,7 +21,7 @@ from second_brain.entries import link_into_moc, write_entry
 class CardActionContext:
     inbox_directory: Path
     vault_directory: Path
-    launcher: HerdrSessionLauncher
+    launcher: RexSessionLauncher
     claim_owner: str
     now: datetime
 

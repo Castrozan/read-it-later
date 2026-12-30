@@ -16,6 +16,7 @@ AGENT_POLL_INTERVAL_SECONDS = 2
 BRIEF_DIRECTORY = "clawde/ril/briefs"
 MACHINE_NAME_VARIABLE = "RIL_MACHINE_NAME"
 WRITE_FILE_SCRIPT = 'mkdir -p "$(dirname "$1")" && cat > "$1"'
+REX_COMMAND = ["rex", "--autostart=false"]
 
 
 class SessionLaunchFailed(RuntimeError):
@@ -42,7 +43,7 @@ def run_command(arguments: list[str], standard_input: str | None = None) -> str:
 
 
 @dataclass(frozen=True)
-class HerdrSessionLauncher:
+class RexSessionLauncher:
     command_runner: object = run_command
     local_machine_name: str = field(default_factory=local_machine_name)
     sleep: Callable[[float], None] = time.sleep
@@ -57,16 +58,12 @@ class HerdrSessionLauncher:
     def home_directory(self, host: str) -> str:
         return self.on_host(host, ["sh", "-c", 'printf %s "$HOME"']).strip()
 
-    def listed_agents(self, host: str) -> list[dict]:
-        return json.loads(self.on_host(host, ["herdr", "agent", "list"]))["result"][
-            "agents"
-        ]
-
-    def running_agent_names(self, host: str) -> set[str]:
+    def running_session_labels(self, host: str) -> set[str]:
+        listing = json.loads(self.on_host(host, [*REX_COMMAND, "ls", "--json"]))
         return {
-            str(agent.get("name"))
-            for agent in self.listed_agents(host)
-            if agent.get("name")
+            str(session["label"])
+            for session in listing["sessions"]
+            if session.get("label")
         }
 
     def write_brief(self, host: str, brief_path: str, brief_text: str) -> None:
@@ -81,42 +78,45 @@ class HerdrSessionLauncher:
             self.on_host(
                 host,
                 [
-                    "herdr",
-                    "workspace",
-                    "create",
-                    "--label",
+                    *REX_COMMAND,
+                    "new",
                     session_name,
                     "--cwd",
                     f"{home}/{repository_name()}",
-                    "--no-focus",
+                    "--interactive",
+                    "--json",
+                    "--",
+                    "claude",
+                    f"Read {brief_path} and carry it out.",
                 ],
             )
         )
-        pane = created["result"]["root_pane"]["pane_id"]
-        launch_line = shlex.join(["claude", f"Read {brief_path} and carry it out."])
-        self.on_host(host, ["herdr", "pane", "run", pane, launch_line])
-        return pane
+        return created["initial_windows"][0]["block_ids"][0]
 
-    def pane_is_working(self, host: str, pane: str) -> bool:
+    def block_is_working(self, host: str, block_id: str) -> bool:
+        status = json.loads(
+            self.on_host(
+                host,
+                [*REX_COMMAND, "block", "call", block_id, "program_status"],
+            )
+        )
         return any(
-            agent.get("pane_id") == pane and agent.get("agent_status") == "working"
-            for agent in self.listed_agents(host)
+            record.get("state") == "working" for record in status.get("records") or []
         )
 
-    def confirm_working_and_name(self, host: str, pane: str, session_name: str) -> None:
+    def confirm_working(self, host: str, block_id: str) -> None:
         for _ in range(WORKING_STATE_TIMEOUT_SECONDS // AGENT_POLL_INTERVAL_SECONDS):
-            if self.pane_is_working(host, pane):
-                self.on_host(host, ["herdr", "agent", "rename", pane, session_name])
+            if self.block_is_working(host, block_id):
                 return
             self.sleep(AGENT_POLL_INTERVAL_SECONDS)
-        raise SessionLaunchFailed(f"no agent started working in pane {pane}")
+        raise SessionLaunchFailed(f"no agent started working in block {block_id}")
 
     def launch(self, host: str, session_name: str, brief_text: str) -> str:
-        if session_name in self.running_agent_names(host):
+        if session_name in self.running_session_labels(host):
             return "already-running"
         home = self.home_directory(host)
         brief_path = f"{home}/{BRIEF_DIRECTORY}/{session_name}.md"
         self.write_brief(host, brief_path, brief_text)
-        pane = self.start_claude(host, session_name, home, brief_path)
-        self.confirm_working_and_name(host, pane, session_name)
+        block_id = self.start_claude(host, session_name, home, brief_path)
+        self.confirm_working(host, block_id)
         return "launched"
